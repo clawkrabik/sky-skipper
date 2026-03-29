@@ -67,9 +67,10 @@ const GAME_HEIGHT = 640
 const GAME_WIDTH = 420
 const PLANE_X = 96
 const PIPE_WIDTH = 72
-const PIPE_GAP = 185
-const PIPE_DISTANCE = 320
-const PIPE_SPEED = 2.05
+const PIPE_GAP = 190
+const PIPE_SPACING = 280
+const PIPE_SPEED = 1.95
+const FIRST_PIPE_OFFSET = 220
 const GRAVITY = 0.36
 const FLAP = -6.6
 const MAX_DROP = 8
@@ -89,15 +90,13 @@ function createInitialState() {
     score: 0,
     running: false,
     gameOver: false,
-    pipeTimer: 0,
     started: false,
   }
 }
 
 function seedOpeningPipes() {
-  state.pipeTimer = 0
   state.pipes = []
-  spawnPipe(GAME_WIDTH + 160)
+  spawnPipe(GAME_WIDTH + FIRST_PIPE_OFFSET)
 }
 
 function resetGame() {
@@ -145,17 +144,23 @@ function endGame() {
   showOverlay('Storm got you', `You cleared ${state.score} gate${state.score === 1 ? '' : 's'}. Tap or press restart for another run.`)
 }
 
+function maybeSpawnPipe() {
+  const lastPipe = state.pipes[state.pipes.length - 1]
+  if (!lastPipe) {
+    spawnPipe(GAME_WIDTH + FIRST_PIPE_OFFSET)
+    return
+  }
+
+  if (lastPipe.x <= GAME_WIDTH + PIPE_WIDTH - PIPE_SPACING) {
+    spawnPipe()
+  }
+}
+
 function update(delta) {
   if (!state.running) return
 
   state.velocity = Math.min(state.velocity + GRAVITY * delta, MAX_DROP)
   state.planeY += state.velocity * delta
-  state.pipeTimer += delta
-
-  if (state.pipeTimer * 16 > PIPE_DISTANCE) {
-    state.pipeTimer = 0
-    spawnPipe()
-  }
 
   state.pipes.forEach((pipe) => {
     pipe.x -= PIPE_SPEED * delta * 16
@@ -167,6 +172,7 @@ function update(delta) {
     }
   })
 
+  maybeSpawnPipe()
   state.pipes = state.pipes.filter((pipe) => pipe.x + PIPE_WIDTH > -20)
 
   checkCollisions()
