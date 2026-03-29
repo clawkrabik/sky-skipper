@@ -67,12 +67,12 @@ const GAME_HEIGHT = 640
 const GAME_WIDTH = 420
 const PLANE_X = 96
 const PIPE_WIDTH = 72
-const PIPE_GAP = 170
-const PIPE_DISTANCE = 240
-const PIPE_SPEED = 2.6
-const GRAVITY = 0.42
-const FLAP = -7.2
-const MAX_DROP = 9
+const PIPE_GAP = 185
+const PIPE_DISTANCE = 320
+const PIPE_SPEED = 2.05
+const GRAVITY = 0.36
+const FLAP = -6.6
+const MAX_DROP = 8
 
 const bestScoreKey = 'sky-skipper-best'
 let bestScore = Number(localStorage.getItem(bestScoreKey) || 0)
@@ -94,8 +94,15 @@ function createInitialState() {
   }
 }
 
+function seedOpeningPipes() {
+  state.pipeTimer = 0
+  state.pipes = []
+  spawnPipe(GAME_WIDTH + 160)
+}
+
 function resetGame() {
   state = createInitialState()
+  seedOpeningPipes()
   renderPlane()
   renderPipes()
   updateScore()
@@ -167,11 +174,11 @@ function update(delta) {
   renderPipes()
 }
 
-function spawnPipe() {
+function spawnPipe(x = GAME_WIDTH + PIPE_WIDTH) {
   const margin = 90
   const gapTop = margin + Math.random() * (GAME_HEIGHT - 220 - PIPE_GAP)
   state.pipes.push({
-    x: GAME_WIDTH + PIPE_WIDTH,
+    x,
     gapTop,
     passed: false,
   })
